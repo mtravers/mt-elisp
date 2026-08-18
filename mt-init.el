@@ -127,6 +127,12 @@
 
 ;; ;;; ☒□ various formats □☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒
 
+;;; JSON
+(add-to-list 'treesit-language-source-alist
+             '(json "https://github.com/tree-sitter/tree-sitter-json"))
+
+
+;;; YAML
 (use-package yaml-mode)
 ;; (use-package svg)
 
@@ -392,6 +398,20 @@ mouse-3: Remove current window from display")))))))
              (make-local-variable 'write-contents-hooks)
              (add-hook 'write-contents-hooks 'java-mode-untabify)))
 
+;; ;;; ☒□ Python □☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒
+
+;;; Requires pip install jedi 
+(use-package anaconda-mode)
+(use-package pyvenv)    
+(add-hook 'python-mode-hook 'anaconda-mode)
+
+
+;;; Useage
+;;;  M-x pyenv-activate
+;;; C-c C-p to start REPL, C-c C-c to eval files into it
+
+
+
 ;; ;;; ☒□ TypeScript □☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒
 
 (use-package typescript-mode)
@@ -512,7 +532,7 @@ mouse-3: Remove current window from display")))))))
 '(straight-use-package '(claude-code-ide :type git :host github :repo "manzaltu/claude-code-ide.el"))
 
 ;;; TEMP turned off, has init problems
-;(use-package vterm)
+(use-package vterm)
 (use-package claude-code-ide
   :straight (:tyoe git :host github :repo "manzaltu/claude-code-ide.el")
   :bind ("C-c C-'" . claude-code-ide-menu) ; Set your favorite keybinding

@@ -166,9 +166,9 @@
      (tramp-connection-local-default-system-profile (path-separator . ":")
 						    (null-device . "/dev/null"))))
  '(css-indent-offset 2)
-; '(custom-enabled-themes '(zenburn))
  '(custom-safe-themes
-   '("9fb561389e5ac5b9ead13a24fb4c2a3544910f67f12cfcfe77b75f36248017d0"
+   '("f4bef5a6d77ac9c9ab34382f380aba922dd91901d0d43886a5f99106041bb8e0"
+     "9fb561389e5ac5b9ead13a24fb4c2a3544910f67f12cfcfe77b75f36248017d0"
      "18cf5d20a45ea1dff2e2ffd6fbcd15082f9aa9705011a3929e77129a971d1cb3"
      "f366d4bc6d14dcac2963d45df51956b2409a15b770ec2f6d730e73ce0ca5c8a7"
      "28a34dd458a554d34de989e251dc965e3dc72bace7d096cdc29249d60f395a82"
@@ -291,7 +291,9 @@
  '(pdf-info-epdfinfo-program "~/.emacs.d/straight/repos/pdf-tools/server/epdfinfo")
  '(pdf-view-midnight-colors '("#DCDCCC" . "#383838"))
  '(safe-local-variable-values
-   '((indent-tabs-mode nil) (eval add-hook 'after-save-hook 'org-html-export-to-html t t)
+   '((Package artificial-flavors :nicknames (af) :use cl) (Syntax . Common-lisp) (Package . AGAR)
+     (Syntax . Common-Lisp) (indent-tabs-mode nil)
+     (eval add-hook 'after-save-hook 'org-html-export-to-html t t)
      (elisp-lint-indent-specs (if-let* . 2) (when-let* . 1) (let* . defun)
 			      (nrepl-dbind-response . 2) (cider-save-marker . 1)
 			      (cider-propertize-region . 1) (cider-map-repls . 1)
