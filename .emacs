@@ -223,7 +223,8 @@
  '(magit-todos-keyword-suffix ":?")
  '(magit-todos-keywords '("TODO" "TEMP" "OBSO" "IDEA" "NOTE"))
  '(magit-todos-scanner 'magit-todos--scan-with-rg)
- '(markdown-command "/opt/homebrew/bin/markdown")
+ '(markdown-command "pandoc -f gfm -t html5")
+ '(markdown-css-paths '("file:///opt/mt/repos/mt-elisp/markdown-preview.css"))
  '(mode-line-format
    '("%e"
      (:eval
