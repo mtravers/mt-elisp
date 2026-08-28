@@ -539,7 +539,10 @@ mouse-3: Remove current window from display")))))))
   :config
   (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
 
-
+;;; See design/extend.md -- define functions whose bodies Claude writes on
+;;; the spot the first time the form is evaluated, then caches, eg:
+;;;   (claude-extend (update-packages) "Update all packages currently in use via use-package")
+(require 'claude-extend)
 
 (defun reaper ()
   (interactive)
