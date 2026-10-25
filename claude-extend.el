@@ -129,6 +129,7 @@ No-ops if NAME is already registered."
 
 ;;; Public API
 
+;;; TODO claude-defun would be better, that's what it is doing basically. Or defun-claude
 (defmacro claude-extend (signature description)
   "Define `(car SIGNATURE)' with arglist `(cdr SIGNATURE)', generating the
 body via Claude right now if it isn't already cached in `claudism-file'.

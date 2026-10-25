@@ -83,3 +83,21 @@
     (if char
         (insert char)
       (user-error "No character found for %S: %S" description out))))
+
+(claudism--register 'repo-buffers '(reponame) "Show a buffer list for buffers related to a particular repo")
+(defun repo-buffers (reponame)
+  "Show a buffer list of buffers rooted in the repo named REPONAME."
+  (interactive "sRepo name: ")
+  (ibuffer nil (format "*%s buffers*" reponame)
+           `((predicate . (string-match-p ,(format "/%s/" (regexp-quote reponame))
+                                          default-directory)))))
+
+(claudism--register 'kill-all-shells 'nil "kill all the shells")
+(defun kill-all-shells ()
+  "Kill all shell, eshell, and term buffers."
+  (interactive)
+  (let ((kill-buffer-query-functions nil))
+    (dolist (buf (buffer-list))
+      (when (with-current-buffer buf
+              (derived-mode-p 'shell-mode 'eshell-mode 'term-mode))
+        (kill-buffer buf)))))

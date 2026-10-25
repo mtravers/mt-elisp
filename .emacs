@@ -291,7 +291,8 @@
  '(pdf-info-epdfinfo-program "~/.emacs.d/straight/repos/pdf-tools/server/epdfinfo")
  '(pdf-view-midnight-colors '("#DCDCCC" . "#383838"))
  '(safe-local-variable-values
-   '((Fonts CPTFONT HL12 HL12BI CPTFONTB) (Package . Doc) (Package . XLIB)
+   '((Lowercase . T) (Package . CLUEI) (Fonts CPTFONT HL12 HL12BI CPTFONTB) (Package . Doc)
+     (Package . XLIB)
      (eval let*
 	   ((root (expand-file-name (locate-dominating-file default-directory "flake.nix")))
 	    (bootstrap (expand-file-name "sly-init.lisp" root))
@@ -394,3 +395,43 @@
 ;; ;;; TODO Make sure magit-mode-hook does not have forge-bug-reference-setup
 ;; ;;; Not sure where that is happening but it breaks everything
 (put 'downcase-region 'disabled nil)
+
+;;; Render a Claude Code session's full JSONL transcript to readable markdown,
+;;; open it in a normal, fully-scrollable buffer, and export as HTML. Works around vterm's
+;;; scrollback being limited to whatever libvterm actually recorded --
+;;; Claude Code's live-redrawing TUI loses most of a long session's output to
+;;; in-place repaints, so vterm-copy-mode alone can't get at it. The JSONL
+;;; log on disk is unaffected by any of that.
+(defun my-claude-transcript-render (slug)
+  "Render the most recent Claude Code session transcript for the current
+project and open it in a scrollable buffer."
+  (interactive "sSlug: ")
+  (let* ((root (if (project-current)
+                    (expand-file-name (project-root (project-current)))
+                  (expand-file-name default-directory)))
+         (encoded (replace-regexp-in-string "/" "-" (directory-file-name root)))
+         (log-dir (expand-file-name encoded "~/.claude/projects/"))
+         (jsonl (and (file-directory-p log-dir)
+                     (car (sort (directory-files log-dir t "\\.jsonl\\'")
+                                (lambda (a b)
+                                  (time-less-p (nth 5 (file-attributes b))
+                                               (nth 5 (file-attributes a))))))))
+         (out ;; (make-temp-file "claude-transcript-" nil ".md")
+	  (concat "claude-code/" slug ".md")
+	  ))
+    (unless jsonl
+      (user-error "No Claude session transcript found in %s" log-dir))
+    (call-process "python3" nil nil nil
+                  (expand-file-name "~/bin/claude-transcript.py") jsonl out)
+    (find-file out)
+    (when (fboundp 'markdown-mode) (markdown-mode))
+    (visual-line-mode 1)
+    (view-mode 1)
+    (goto-char (point-max))
+    (markdown-export-and-preview)))
+
+(defun my-claude-transcript-setup-key ()
+  (when (string-prefix-p "*claude-code[" (buffer-name))
+    (local-set-key (kbd "C-c C-r") #'my-claude-transcript-render)))
+(add-hook 'vterm-mode-hook #'my-claude-transcript-setup-key)
+(add-hook 'eat-mode-hook #'my-claude-transcript-setup-key)
