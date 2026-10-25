@@ -43,6 +43,17 @@
 
 (use-package markdown-mode)
 
+;;; Send markdown-export output to a temp dir (mirroring the source path) instead of next to the source.
+(defun mt-markdown-export-file-name (orig &optional extension)
+  "Like ORIG `markdown-export-file-name', but under <tmp>/md-export/."
+  (when-let ((name (funcall orig extension)))
+    (let ((file (expand-file-name (concat "md-export" (expand-file-name name))
+                                  temporary-file-directory)))
+      (make-directory (file-name-directory file) t)
+      file)))
+
+(advice-add 'markdown-export-file-name :around #'mt-markdown-export-file-name)
+
 ;;; Like M-x git-link but produces markdown suitable for pasting in Logseq
 (defun git-link-markdown ()
   (interactive)
