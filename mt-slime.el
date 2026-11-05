@@ -32,17 +32,15 @@
 ;;; To use: M-- M-x slime.  Ugh.
 (setq slime-lisp-implementations
       `(
-	(ptools-hg ("/Applications/AllegroCL/alisp8" "-I" "/Volumes/Burroughs/travers/aic-new/aic/pathway-tools/ptools/beta/ptools_darwin.dxl" "--" "-exe-no-preload-patches" "-no-patch")
-		   :env (; "DYLD_LIBRARY_PATH=/Users/travers/pathway-tools/aic-export/pathway-tools/ptools/15.5/exe"
-			 "PATH=$PATH:/usr/local/git/bin:/opt/local/bin:/opt/local/sbin:/usr/local/mysql/bin:/Users/travers/bin"
-			 "PTOOLS_ORG_ROOTS=~/ptools-local/pgdbs/registry/"
-			 "PTOOLS_LOCAL_PATH=~/ptools-local/"
-			 "DISPLAY=:0.0"))
-	(acl-82 ("/Applications/AllegroCL64/alisp8")
-		)
+	(acl-82 ("/Applications/AllegroCL64/alisp8"))
 	(mcl ("/opt/reposed/ccl/dx86cl64")
 	     :env ("CCL_DEFAULT_DIRECTORY=/misc/reposed/ccl"))
 	(sbcl ("/opt/homebrew/bin/sbcl"))
+	;; Program must be a list of separate args; ~ is not expanded.
+	;; --add-opens silences a virtual-thread warning on newer JDKs.
+	(abcl ("java" "--add-opens" "java.base/java.lang=ALL-UNNAMED"
+	       "-jar" ,(expand-file-name "~/Downloads/abcl-bin-1.9.2/abcl.jar")
+	       "--noinform"))
 	))
 
 
