@@ -146,12 +146,47 @@ Set theText to the clipboard" )
 
 ;;; Original source: https://oxal.org/blog/powerful-emacs-hacks-paste-images-markdown/
 ;;; TODO needs work, ../media is not right. Should use git root probably, or the ./media maybe
+;;; deprecated, see below, not sure what I was thinking here.
 (defun screenshot-from-clipboard ()
   "Save clipboard image to a uniquely named file in ../media/
 relative to current file, and insert a markdown image link."
   (interactive)
   (let* ((basename (file-name-base (buffer-file-name)))
          (media-dir (expand-file-name "../media/" (file-name-directory (buffer-file-name))))
+         (counter 1)
+         filename)
+
+    ;; Ensure media directory exists
+    (unless (file-exists-p media-dir)
+      (make-directory media-dir t))
+
+    ;; Find a unique filename
+    (setq filename (expand-file-name (format "%s-%d.png" basename counter) media-dir))
+    (while (file-exists-p filename)
+      (setq counter (1+ counter))
+      (setq filename (expand-file-name (format "%s-%d.png" basename counter) media-dir)))
+
+    ;; Save clipboard image using pngpaste
+    (if (eq system-type 'darwin)
+        (call-process "pngpaste" nil nil nil filename)
+      (error "Clipboard image capture only supported on macOS with pngpaste"))
+
+    ;; Insert markdown image link
+    ;; Insert markdown image link with path starting from /media/
+    (when (file-exists-p filename)
+      (insert (format "![](/media/%s)" (file-name-nondirectory filename))))
+
+    (markdown-display-inline-images)
+    (newline)))
+
+(defvar paste-image-path "./media/")
+
+(defun markdown-paste-image ()
+  "Save clipboard image to a uniquely named file in ./media/ (customizable) 
+relative to current file, and insert a markdown image link."
+  (interactive)
+  (let* ((basename (file-name-base (buffer-file-name)))
+         (media-dir (expand-file-name paste-image-path (file-name-directory (buffer-file-name))))
          (counter 1)
          filename)
 

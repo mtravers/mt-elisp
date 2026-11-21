@@ -161,4 +161,6 @@ This blocks on the `claude' CLI call. See design/extend.md."
     (fmakunbound name)
     (claudism--generate-and-define name (car entry) (cdr entry))))
 
+;;; TODO define `extend' and/or `agentify' which is how to think of this. 
+
 (provide 'claude-extend)

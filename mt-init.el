@@ -537,26 +537,18 @@ mouse-3: Remove current window from display")))))))
 
 ;;; Then M-x chatgpt
   
-;;; Claude Code
 
-;;; See https://github.com/manzaltu/claude-code-ide.el
-'(straight-use-package '(claude-code-ide :type git :host github :repo "manzaltu/claude-code-ide.el"))
-
-;;; TEMP turned off, has init problems
-(use-package vterm)
-(use-package claude-code-ide
-  :straight (:tyoe git :host github :repo "manzaltu/claude-code-ide.el")
-  :bind ("C-c C-'" . claude-code-ide-menu) ; Set your favorite keybinding
-  :config
-  (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
-
-;;; See design/extend.md -- define functions whose bodies Claude writes on
-;;; the spot the first time the form is evaluated, then caches, eg:
-;;;   (claude-extend (update-packages) "Update all packages currently in use via use-package")
-(require 'claude-extend)
 
 (defun reaper ()
   (interactive)
   (startup-shell "*reaper*"  "." "reaper"))
+
+;;; Lean 
+
+(use-package lean4-mode
+  :commands lean4-mode
+  :straight (lean4-mode :type git :host github
+                        :repo "leanprover-community/lean4-mode"
+                        :files ("*.el" "data")))
 
 (provide 'mt-init)

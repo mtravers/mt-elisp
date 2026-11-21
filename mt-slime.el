@@ -41,6 +41,14 @@
 	(abcl ("java" "--add-opens" "java.base/java.lang=ALL-UNNAMED"
 	       "-jar" ,(expand-file-name "~/Downloads/abcl-bin-1.9.2/abcl.jar")
 	       "--noinform"))
+	;; LSW2 on stock ABCL 1.9.2 (the repo's lib/abcl-aio.jar link is dangling).
+	;; Needs ~/quicklisp/local-projects/lilith.
+	(lsw ("/opt/reposed/lsw2/bin/abcl" "--noinform"
+	      "--eval" "(require :abcl-contrib)"
+	      "--eval" "(dolist (f (directory \"/opt/reposed/lsw2/*/*.asd\")) (pushnew (make-pathname :name nil :type nil :defaults f) asdf:*central-registry* :test 'equal))"
+	      "--load" "/opt/reposed/lsw2/scripts/lsw-startup.lisp")
+	     :env ("JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home"
+		   ,(concat "ABCL_BOOTLIBS=" (expand-file-name "~/Downloads/abcl-bin-1.9.2"))))
 	))
 
 
