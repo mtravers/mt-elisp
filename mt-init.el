@@ -11,6 +11,10 @@
 
 (defvar mt-elisp-directory (file-name-directory load-file-name))
 
+;;; Start the server so emacsclient can connect
+(require 'server)
+(unless (server-running-p) (server-start))
+
 ;; ;;; ☒□ Projectile □☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒
 
 
