@@ -1,4 +1,4 @@
-# Extend (aka Claudisms)
+# Extend (aka Claudisms) (aka claude-defun)
 
 This is another one of those mt so-stupid-its-brilliant insights (or maybe just stupid).
 

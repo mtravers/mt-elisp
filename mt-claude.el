@@ -1,5 +1,7 @@
 ;;; Where I live now, this really needs improvement
 
+-;;; Welp just figured out that using claude from emacs is always going to suck compared to the app, which I have not really used until just now. Oh well slow on the uptake. You can still use emacs to edit spec files
+-
 
 ;;; Claude Code
 
@@ -16,8 +18,8 @@
 
 ;;; See design/extend.md -- define functions whose bodies Claude writes on
 ;;; the spot the first time the form is evaluated, then caches, eg:
-;;;   (claude-extend (update-packages) "Update all packages currently in use via use-package")
-(require 'claude-extend)
+;;;   (claude-defun (update-packages) "Update all packages currently in use via use-package")
+(require 'claude-defun)
 
 ;;; Render a Claude Code session's full JSONL transcript to readable markdown,
 ;;; open it in a normal, fully-scrollable buffer, and export as HTML. Works around vterm's
