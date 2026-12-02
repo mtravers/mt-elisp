@@ -175,8 +175,8 @@ relative to current file, and insert a markdown image link."
     ;; Insert markdown image link with path starting from /media/
     (when (file-exists-p filename)
       (insert (format "![](/media/%s)" (file-name-nondirectory filename))))
-
-    (markdown-display-inline-images)
+    ;; This is kind of fucked, too bad
+    ;;(markdown-display-inline-images)
     (newline)))
 
 (defvar paste-image-path "./media/")
@@ -202,13 +202,14 @@ relative to current file, and insert a markdown image link."
 
     ;; Save clipboard image using pngpaste
     (if (eq system-type 'darwin)
-        (call-process "pngpaste" nil nil nil filename)
+        (unless (zerop (call-process "pngpaste" nil nil nil filename))
+	  (error "pngpaste failed"))	;TODO would be nice to see the error but apparently hard
       (error "Clipboard image capture only supported on macOS with pngpaste"))
 
-    ;; Insert markdown image link
-    ;; Insert markdown image link with path starting from /media/
-    (when (file-exists-p filename)
-      (insert (format "![](/media/%s)" (file-name-nondirectory filename))))
+    ;; Insert markdown image link relative to the current file
+    (if (file-exists-p filename)
+	(insert (format "![](%s)" (file-relative-name filename (file-name-directory (buffer-file-name)))))
+      (error "Failed to make %s" filename))
 
     (markdown-display-inline-images)
     (newline)))

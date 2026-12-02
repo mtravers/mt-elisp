@@ -58,6 +58,36 @@
 
 (advice-add 'markdown-export-file-name :around #'mt-markdown-export-file-name)
 
+;;; Since export goes to a temp dir, rewrite relative src= paths (images etc.) to file:// URLs.
+(defvar mt-markdown-export-source-dir nil
+  "Directory of the markdown buffer being exported, bound during `markdown-export'.")
+
+(defun mt-markdown-export-bind-source-dir (orig &rest args)
+  (let ((mt-markdown-export-source-dir default-directory))
+    (apply orig args)))
+
+(advice-add 'markdown-export :around #'mt-markdown-export-bind-source-dir)
+
+(defun mt-markdown-resolve-src (src dir)
+  "Return an absolute file path for local SRC relative to DIR, or nil to leave it alone.
+A /-rooted SRC that doesn't exist is tried relative to DIR (old paste-image links)."
+  (cond ((string-match-p "\\`\\(?:[a-zA-Z][a-zA-Z0-9+.-]*:\\|#\\|//\\)" src) nil)
+        ((string-prefix-p "/" src)
+         (let ((local (expand-file-name (substring src 1) dir)))
+           (and (not (file-exists-p src)) (file-exists-p local) local)))
+        (t (expand-file-name src dir))))
+
+(defun mt-markdown-absolutize-srcs ()
+  "Rewrite local src attributes in the export buffer to absolute file:// URLs."
+  (when mt-markdown-export-source-dir
+    (save-excursion
+      (goto-char (point-min))
+      (while (re-search-forward "\\bsrc=\"\\([^\"]+\\)\"" nil t)
+        (when-let ((path (mt-markdown-resolve-src (match-string 1) mt-markdown-export-source-dir)))
+          (replace-match (concat "file://" path) t t nil 1))))))
+
+(add-hook 'markdown-after-export-hook #'mt-markdown-absolutize-srcs)
+
 ;;; Like M-x git-link but produces markdown suitable for pasting in Logseq
 (defun git-link-markdown ()
   (interactive)
@@ -216,7 +246,6 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(exec-path (quote ("/usr/bin" "/bin" "/usr/sbin" "/sbin" "/Applications/Emacs.app/Contents/MacOS/bin" nil "/usr/local/bin")))
  '(fill-column 100)
  '(grep-find-ignored-directories (quote ("SCCS" "RCS" "CVS" "MCVS" ".svn" ".git" ".hg" ".bzr" "_MTN" "_darcs" "{arch}" "logs" "log")))
  '(ibuffer-formats (quote ((mark modified read-only " " (name 30 30 :left :elide) " " (size 9 -1 :right) " " (mode 16 16 :left :elide) " " filename-and-process) (mark " " (name 16 -1) " " filename))))
