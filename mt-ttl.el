@@ -39,7 +39,7 @@
 (defun mt-ttl--root ()
   (expand-file-name
    (or mt-ttl-xref-root
-       (when-let ((p (project-current))) (project-root p))
+       (when-let* ((p (project-current))) (project-root p))
        default-directory)))
 
 (defun mt-ttl--files ()
