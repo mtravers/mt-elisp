@@ -1,4 +1,4 @@
-; -*- mode: emacs-lisp -*-
+;;; -*- lexical-binding: t -*-
 
 ;;; Symlink ~/.emacs here. TODO much of this should go into mt-init.el 
 
@@ -15,6 +15,11 @@
 ;;        (message (prin1-to-string (list :FUCKED (length load-history) foo (first load-history)))))))
 
 ; (setq debug-on-error t)
+
+;; handles MacOS 27
+;; ~/.emacs.d/early-init.el
+(when (eq system-type 'darwin)
+  (setenv "MACOSX_DEPLOYMENT_TARGET" "15.0"))
 
 ;;; Going Straight
 
@@ -85,7 +90,7 @@
   (deft-default-extension "org")
   (deft-directory "/opt/mt/working/org-roam/files"))
 
-(add-to-list 'load-path (expand-file-name "/opt/mt/repos/mt-elisp"))
+(add-to-list 'load-path (expand-file-name "/opt/repos/mtravers/mt-elisp"))
 
 (require 'mt-init)
 
@@ -223,7 +228,7 @@
  '(magit-todos-keyword-suffix ":?")
  '(magit-todos-keywords '("TODO" "TEMP" "OBSO" "IDEA" "NOTE"))
  '(magit-todos-scanner 'magit-todos--scan-with-rg)
- '(markdown-command "/opt/homebrew/bin/markdown")
+ '(markdown-command "/opt/homebrew/bin/pandoc -s -f gfm --metadata title=export")
  '(mode-line-format
    '("%e"
      (:eval

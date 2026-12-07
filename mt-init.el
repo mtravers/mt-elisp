@@ -1,4 +1,4 @@
-; -*- mode: emacs-lisp -*-
+;;; -*- lexical-binding: t -*-
 
 ;;; TODO Clojure comments should begin "; " instead of ";"
 ;;; TODO Magit or Magit TODO extension for debugging stmts "(prn :"
@@ -117,6 +117,10 @@
 ;;; TODO apples-mode is broken and this won't load, so it is diked
 ;;;(require 'mt-mac-hacks)			;TODO conditionalize
 (require 'mt-punctual)
+
+(use-package ttl-mode
+  :mode "\\.ttl\\'")
+(require 'mt-ttl)			;M-. for .ttl files
 ;; (require 'mt-inversions)
 ;; (require 'mt-ucs)
 
@@ -511,15 +515,22 @@ mouse-3: Remove current window from display")))))))
 ;;; See https://github.com/manzaltu/claude-code-ide.el
 '(straight-use-package '(claude-code-ide :type git :host github :repo "manzaltu/claude-code-ide.el"))
 
-;;; TEMP turned off, has init problems
-;(use-package vterm)
+;;; if build problems: brew install cmake libtool
+(use-package vterm)
 (use-package claude-code-ide
   :straight (:tyoe git :host github :repo "manzaltu/claude-code-ide.el")
   :bind ("C-c C-'" . claude-code-ide-menu) ; Set your favorite keybinding
   :config
   (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
 
-
+;;; Dafny
+;;; see https://github.com/boogie-org/boogie-friends
+(use-package boogie-friends :ensure t)
+;;; redundandt with eglot?
+;(setq flycheck-dafny-executable "/opt/homebrew/bin/dafny")
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs '(dafny-mode "dafny" "server")))
+(add-hook 'dafny-mode-hook #'eglot-ensure)
 
 (defun reaper ()
   (interactive)
