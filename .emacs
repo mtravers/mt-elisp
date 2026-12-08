@@ -228,7 +228,7 @@
  '(magit-todos-keyword-suffix ":?")
  '(magit-todos-keywords '("TODO" "TEMP" "OBSO" "IDEA" "NOTE"))
  '(magit-todos-scanner 'magit-todos--scan-with-rg)
- '(markdown-command "/opt/homebrew/bin/pandoc -s -f gfm --metadata title=export")
+ '(markdown-command "/opt/homebrew/bin/pandoc -s -f gfm --metadata title=export -H /opt/repos/mtravers/mt-elisp/markdown-export-style.html")
  '(mode-line-format
    '("%e"
      (:eval
