@@ -570,7 +570,8 @@ mouse-3: Remove current window from display")))))))
 
 
 ;;; Then M-x chatgpt
-  
+
+(requre 'mt-claude)  
 
 
 (defun reaper ()

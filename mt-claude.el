@@ -8,7 +8,6 @@
 ;;; See https://github.com/manzaltu/claude-code-ide.el
 '(straight-use-package '(claude-code-ide :type git :host github :repo "manzaltu/claude-code-ide.el"))
 
-;;; TEMP turned off, has init problems
 (use-package vterm)
 (use-package claude-code-ide
   :straight (:type git :host github :repo "manzaltu/claude-code-ide.el")

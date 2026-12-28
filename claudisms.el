@@ -112,3 +112,42 @@
     (make-directory default-directory t)
     (call-process "git" nil nil nil "init")
     (shell (generate-new-buffer-name (format "*shell: %s/%s*" org name)))))
+
+;;; Not working, Tine CLI doesn't support graph list
+'(claudism--register 'tine 'nil "open the current markdown file in Tine. This means first creating a tine graph for the current repo if necessary, then opening tine on the proper graph and page")
+(defvar tine "/Applications/Tine.app/Contents/MacOS/tine")
+
+'(defun tine (&optional file)
+  "Open the current markdown file in Tine, creating the repo's graph if needed."
+  (interactive)
+  (let* ((file (or file
+		   buffer-file-name
+                   (user-error "Buffer is not visiting a file")))
+         (root (expand-file-name
+                (or (vc-root-dir)
+                    (locate-dominating-file file ".git")
+                    (file-name-directory file))))
+         (graph (file-name-nondirectory (directory-file-name root)))
+         (page (file-relative-name file root)))
+    ;; Assumes the `tine' CLI: `tine graph list|add' and `tine open --graph --page'.
+    (unless (with-temp-buffer
+              (call-process tine nil t nil "graph" "list")
+              (goto-char (point-min))
+              (re-search-forward (concat "\\_<" (regexp-quote graph) "\\_>") nil t))
+      (unless (zerop (call-process tine nil nil nil "graph" "add" graph "--path" root))
+        (user-error "Failed to create Tine graph `%s' for %s" graph root)))
+    (start-process "tine" nil tine "open" "--graph" graph "--page" page)
+    (message "Tine: %s / %s" graph page)))
+
+(claudism--register 'mde 'nil "do markdown-export-and-preview on the current buffer. Just an abbreviation")
+(defun mde ()
+  "Export and preview the current Markdown buffer."
+  (interactive)
+  (markdown-export-and-preview))
+
+(claudism--register 'call-process-to-string '(PROGRAM &optional INFILE DISPLAY &rest ARGS) "just like call process, but returns the output as a string")
+(defun call-process-to-string (program &optional infile display &rest args)
+  "Call PROGRAM synchronously like `call-process' and return its output as a string."
+  (with-temp-buffer
+    (apply #'call-process program infile t display args)
+    (buffer-string)))
