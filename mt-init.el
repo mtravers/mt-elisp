@@ -11,6 +11,10 @@
 
 (defvar mt-elisp-directory (file-name-directory load-file-name))
 
+;;; Start the server so emacsclient can connect
+(require 'server)
+(unless (server-running-p) (server-start))
+
 ;; ;;; ☒□ Projectile □☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒
 
 
@@ -41,38 +45,9 @@
 
 (use-package git-link)			;M-x git-link to get github links to source
 
-(use-package markdown-mode)
+(use-package 'mt-markdown)
 
-;;; Markdown export via pandoc, styled by markdown-export-style.html.
-;;; Used as `markdown-command' (set in .emacs).
-(defvar mt-markdown-style-file
-  (expand-file-name "markdown-export-style.html"
-                    (file-name-directory (or load-file-name buffer-file-name))))
 
-(defun mt-markdown-title ()
-  "The buffer's first heading, else its file name, else its buffer name."
-  (save-excursion
-    (goto-char (point-min))
-    (if (re-search-forward "^#+[ \t]+\\(.+?\\)[ \t#]*$" nil t)
-        (match-string-no-properties 1)
-      (if buffer-file-name
-          (file-name-base buffer-file-name)
-        (buffer-name)))))
-
-(defun mt-markdown-pandoc (begin end output-buffer)
-  (let ((title (mt-markdown-title)))
-    (call-process-region begin end "/opt/homebrew/bin/pandoc" nil (list output-buffer nil) nil
-                         "-s" "-f" "gfm"
-                         "--metadata" (concat "pagetitle=" title)
-                         "-H" mt-markdown-style-file)))
-
-;;; Like M-x git-link but produces markdown suitable for pasting in Logseq
-(defun git-link-markdown ()
-  (interactive)
-  (git-link (git-link--remote) nil nil)
-  (let ((url (current-kill 0))
-	(text (buffer-name)))
-    (kill-new (format "[%s](%s)" text url))))
 
 ;;; Better with git-link-open-in-browser to t 
 
@@ -154,6 +129,12 @@
 
 ;; ;;; ☒□ various formats □☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒
 
+;;; JSON
+(add-to-list 'treesit-language-source-alist
+             '(json "https://github.com/tree-sitter/tree-sitter-json"))
+
+
+;;; YAML
 (use-package yaml-mode)
 ;; (use-package svg)
 
@@ -418,6 +399,20 @@ mouse-3: Remove current window from display")))))))
              (make-local-variable 'write-contents-hooks)
              (add-hook 'write-contents-hooks 'java-mode-untabify)))
 
+;; ;;; ☒□ Python □☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒
+
+;;; Requires pip install jedi 
+(use-package anaconda-mode)
+(use-package pyvenv)    
+(add-hook 'python-mode-hook 'anaconda-mode)
+
+
+;;; Useage
+;;;  M-x pyenv-activate
+;;; C-c C-p to start REPL, C-c C-c to eval files into it
+
+
+
 ;; ;;; ☒□ TypeScript □☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒□☒
 
 (use-package typescript-mode)
@@ -454,6 +449,7 @@ mouse-3: Remove current window from display")))))))
 (add-to-list 'auto-mode-alist '("\\.m$" . octave-mode))
 (add-to-list 'auto-mode-alist '("\\.sparql$" . sparql-mode))
 (add-to-list 'auto-mode-alist '("\\.rq$" . sparql-mode))
+
 (add-to-list 'auto-mode-alist '("\\.pl\\'" . prolog-mode)) ;Prolog, not Perl
 
 ;; (require 'paren)
@@ -532,33 +528,21 @@ mouse-3: Remove current window from display")))))))
 
 
 ;;; Then M-x chatgpt
-  
-;;; Claude Code
 
-;;; See https://github.com/manzaltu/claude-code-ide.el
-'(straight-use-package '(claude-code-ide :type git :host github :repo "manzaltu/claude-code-ide.el"))
-
-;;; if build problems: brew install cmake libtool
-(use-package vterm)
-(use-package claude-code-ide
-  :straight (:tyoe git :host github :repo "manzaltu/claude-code-ide.el")
-  :bind ("C-c C-'" . claude-code-ide-menu) ; Set your favorite keybinding
-  :config
-  (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
-
-;;; Dafny
-;;; see https://github.com/boogie-org/boogie-friends
-(use-package boogie-friends :ensure t)
-;;; redundandt with eglot?
-;(setq flycheck-dafny-executable "/opt/homebrew/bin/dafny")
-(with-eval-after-load 'eglot
-  (add-to-list 'eglot-server-programs '(dafny-mode "dafny" "server")))
-(add-hook 'dafny-mode-hook #'eglot-ensure)
+(requre 'mt-claude)  
 
 ;;; Reaper
 
 (defun reaper ()
   (interactive)
   (startup-shell "*reaper*"  "." "reaper"))
+
+;;; Lean 
+
+(use-package lean4-mode
+  :commands lean4-mode
+  :straight (lean4-mode :type git :host github
+                        :repo "leanprover-community/lean4-mode"
+                        :files ("*.el" "data")))
 
 (provide 'mt-init)

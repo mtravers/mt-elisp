@@ -171,9 +171,9 @@
      (tramp-connection-local-default-system-profile (path-separator . ":")
 						    (null-device . "/dev/null"))))
  '(css-indent-offset 2)
-; '(custom-enabled-themes '(zenburn))
  '(custom-safe-themes
-   '("9fb561389e5ac5b9ead13a24fb4c2a3544910f67f12cfcfe77b75f36248017d0"
+   '("f4bef5a6d77ac9c9ab34382f380aba922dd91901d0d43886a5f99106041bb8e0"
+     "9fb561389e5ac5b9ead13a24fb4c2a3544910f67f12cfcfe77b75f36248017d0"
      "18cf5d20a45ea1dff2e2ffd6fbcd15082f9aa9705011a3929e77129a971d1cb3"
      "f366d4bc6d14dcac2963d45df51956b2409a15b770ec2f6d730e73ce0ca5c8a7"
      "28a34dd458a554d34de989e251dc965e3dc72bace7d096cdc29249d60f395a82"
@@ -226,6 +226,7 @@
  '(magit-todos-keywords '("TODO" "TEMP" "OBSO" "IDEA" "NOTE"))
  '(magit-todos-scanner 'magit-todos--scan-with-rg)
  '(markdown-command 'mt-markdown-pandoc)
+;;;  '(markdown-command "pandoc -f gfm -t html5")
  '(mode-line-format
    '("%e"
      (:eval
@@ -292,7 +293,32 @@
  '(pdf-info-epdfinfo-program "~/.emacs.d/straight/repos/pdf-tools/server/epdfinfo")
  '(pdf-view-midnight-colors '("#DCDCCC" . "#383838"))
  '(safe-local-variable-values
-   '((indent-tabs-mode nil) (eval add-hook 'after-save-hook 'org-html-export-to-html t t)
+   '((Lowercase . T) (Package . CLUEI) (Fonts CPTFONT HL12 HL12BI CPTFONTB) (Package . Doc)
+     (Package . XLIB)
+     (eval let*
+	   ((root (expand-file-name (locate-dominating-file default-directory "flake.nix")))
+	    (bootstrap (expand-file-name "sly-init.lisp" root))
+	    (dev (expand-file-name "scripts/dev" root))
+	    (port-script (expand-file-name "scripts/worktree-port" root))
+	    (port-buffer (generate-new-buffer " *luv worktree port*")) port-status port)
+	   (unwind-protect
+	       (progn
+		 (setq port-status (call-process port-script nil port-buffer nil))
+		 (with-current-buffer port-buffer (setq port (string-trim (buffer-string)))))
+	     (kill-buffer port-buffer))
+	   (unless
+	       (and (integerp port-status) (zerop port-status) (string-match-p "\\`[0-9]+\\'" port))
+	     (error "Could not derive luv worktree Slynk port (status %S): %s" port-status port))
+	   (setq-local sly-lisp-implementations
+		       `
+		       ((luv
+			 ("env" ,(format "LUV_SLYNK_PORT=%s" port) ,dev "sbcl"
+			  "--dynamic-space-size" "6144" "--noinform" "--eval"
+			  "(proclaim '(optimize (debug 3)))" "--load" ,bootstrap))))
+	   (setq-local sly-default-lisp 'luv))
+     (Package artificial-flavors :nicknames (af) :use cl) (Syntax . Common-lisp) (Package . AGAR)
+     (Syntax . Common-Lisp) (indent-tabs-mode nil)
+     (eval add-hook 'after-save-hook 'org-html-export-to-html t t)
      (elisp-lint-indent-specs (if-let* . 2) (when-let* . 1) (let* . defun)
 			      (nrepl-dbind-response . 2) (cider-save-marker . 1)
 			      (cider-propertize-region . 1) (cider-map-repls . 1)
@@ -371,3 +397,6 @@
 ;; ;;; TODO Make sure magit-mode-hook does not have forge-bug-reference-setup
 ;; ;;; Not sure where that is happening but it breaks everything
 (put 'downcase-region 'disabled nil)
+
+
+(require 'mt-claude)
