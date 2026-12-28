@@ -282,6 +282,15 @@ Null prefix argument turns off the mode."
 	 (name (car (last (split-string-and-unquote default-directory "/")))))
     (shell (generate-new-buffer-name (concat "*shell " name "*") ))))
 
+;;; TODO better name
+(defun schneerterm ()
+  "Like vterm but picks more intelligent buffer names, knows about git repos and will go to top-level directory if available"
+  (interactive)
+  (let* ((default-directory (or (magit-toplevel default-directory)
+				default-directory))
+	 (name (car (last (split-string-and-unquote default-directory "/")))))
+    (vterm (generate-new-buffer-name (concat "*vterm " name "*") ))))
+
 ;;; source: https://emacs.stackexchange.com/questions/12121/org-mode-parsing-rich-html-directly-when-pasting
 ;;; Requires osascript (pre-installed on macs?) and pandoc (brew)
 ;;; Here rather than mt-mac-hacks.el because it might work on other platforms.

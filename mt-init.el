@@ -43,6 +43,29 @@
 
 (use-package markdown-mode)
 
+;;; Markdown export via pandoc, styled by markdown-export-style.html.
+;;; Used as `markdown-command' (set in .emacs).
+(defvar mt-markdown-style-file
+  (expand-file-name "markdown-export-style.html"
+                    (file-name-directory (or load-file-name buffer-file-name))))
+
+(defun mt-markdown-title ()
+  "The buffer's first heading, else its file name, else its buffer name."
+  (save-excursion
+    (goto-char (point-min))
+    (if (re-search-forward "^#+[ \t]+\\(.+?\\)[ \t#]*$" nil t)
+        (match-string-no-properties 1)
+      (if buffer-file-name
+          (file-name-base buffer-file-name)
+        (buffer-name)))))
+
+(defun mt-markdown-pandoc (begin end output-buffer)
+  (let ((title (mt-markdown-title)))
+    (call-process-region begin end "/opt/homebrew/bin/pandoc" nil (list output-buffer nil) nil
+                         "-s" "-f" "gfm"
+                         "--metadata" (concat "pagetitle=" title)
+                         "-H" mt-markdown-style-file)))
+
 ;;; Like M-x git-link but produces markdown suitable for pasting in Logseq
 (defun git-link-markdown ()
   (interactive)
@@ -199,7 +222,6 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(exec-path (quote ("/usr/bin" "/bin" "/usr/sbin" "/sbin" "/Applications/Emacs.app/Contents/MacOS/bin" nil "/usr/local/bin")))
  '(fill-column 100)
  '(grep-find-ignored-directories (quote ("SCCS" "RCS" "CVS" "MCVS" ".svn" ".git" ".hg" ".bzr" "_MTN" "_darcs" "{arch}" "logs" "log")))
  '(ibuffer-formats (quote ((mark modified read-only " " (name 30 30 :left :elide) " " (size 9 -1 :right) " " (mode 16 16 :left :elide) " " filename-and-process) (mark " " (name 16 -1) " " filename))))
@@ -532,6 +554,8 @@ mouse-3: Remove current window from display")))))))
 (with-eval-after-load 'eglot
   (add-to-list 'eglot-server-programs '(dafny-mode "dafny" "server")))
 (add-hook 'dafny-mode-hook #'eglot-ensure)
+
+;;; Reaper
 
 (defun reaper ()
   (interactive)

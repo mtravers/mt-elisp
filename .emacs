@@ -197,9 +197,6 @@
  '(display-line-numbers nil)
  '(electric-pair-mode t)
  '(electric-pair-skip-self t)
- '(exec-path
-   '("/usr/bin" "/bin" "/usr/sbin" "/sbin" "/Applications/Emacs.app/Contents/MacOS/bin" nil
-     "/usr/local/bin" "/opt/homebrew/bin/"))
  '(explicit-shell-file-name "bash")
  '(fci-rule-color "#383838")
  '(file-precious-flag t)
@@ -228,7 +225,7 @@
  '(magit-todos-keyword-suffix ":?")
  '(magit-todos-keywords '("TODO" "TEMP" "OBSO" "IDEA" "NOTE"))
  '(magit-todos-scanner 'magit-todos--scan-with-rg)
- '(markdown-command "/opt/homebrew/bin/pandoc -s -f gfm --metadata title=export -H /opt/repos/mtravers/mt-elisp/markdown-export-style.html")
+ '(markdown-command 'mt-markdown-pandoc)
  '(mode-line-format
    '("%e"
      (:eval
